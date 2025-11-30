@@ -1,271 +1,193 @@
---// Made by idk & coolnav - Mobile + PC   \\--
-
+--// Made by idk & coolnav - Full Silent Aim + White ESP + FOV Circle \\--
 local Players = game:GetService("Players")
-
 local RunService = game:GetService("RunService")
-
 local UserInputService = game:GetService("UserInputService")
-
 local LocalPlayer = Players.LocalPlayer
 
 _G.SilentAimEnabled = false
-
 _G.ESPEnabled = false
+_G.FOVVisible = true
+_G.FOVRadius = 150
 
--- Mobile draggable GUI
-
+-- GUI
 local ScreenGui = Instance.new("ScreenGui")
-
 ScreenGui.ResetOnSpawn = false
-
 ScreenGui.Parent = game:GetService("CoreGui")
 
 local Frame = Instance.new("Frame")
-
-Frame.Size = UDim2.new(0, 240, 0, 220)
-
-Frame.Position = UDim2.new(0, 20, 0.5, -110)
-
-Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
-
-Frame.BorderSizePixel = 0
-
+Frame.Size = UDim2.new(0, 260, 0, 340)
+Frame.Position = UDim2.new(0, 20, 0.5, -170)
+Frame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
 Frame.Active = true
-
-Frame.Draggable = true  -- works on mobile & touch
-
+Frame.Draggable = true
 Frame.Parent = ScreenGui
-
-local Corner = Instance.new("UICorner", Frame)
-
-Corner.CornerRadius = UDim.new(0, 12)
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 14)
 
 local Title = Instance.new("TextLabel")
-
-Title.Size = UDim2.new(1, 0, 0, 50)
-
+Title.Size = UDim2.new(1,0,0,50)
 Title.BackgroundTransparency = 1
-
 Title.Text = "Made by idk & coolnav"
-
 Title.TextColor3 = Color3.fromRGB(0, 255, 255)
-
 Title.Font = Enum.Font.GothamBold
-
-Title.TextSize = 20
-
+Title.TextSize = 22
 Title.Parent = Frame
 
-local function CreateBigButton(text, yPos, text, callback)
-
+local function CreateBtn(y, name, callback)
     local btn = Instance.new("TextButton")
-
-    btn.Size = UDim2.new(0, 200, 0, 60)
-
-    btn.Position = UDim2.new(0.5, -100, 0, yPos)
-
-    btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
-
-    btn.Text = text
-
+    btn.Size = UDim2.new(0,220,0,50)
+    btn.Position = UDim2.new(0.5,-110,0,y)
+    btn.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    btn.Text = name
     btn.TextColor3 = Color3.new(1,1,1)
-
     btn.TextSize = 24
-
     btn.Font = Enum.Font.GothamBold
-
     btn.Parent = Frame
-
-    
-
-    local btnCorner = Instance.new("UICorner", btn)
-
-    btnCorner.CornerRadius = UDim.new(0, 10)
-
-    
-
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0,10)
     btn.MouseButton1Click:Connect(callback)
-
-    -- Touch also works automatically because it's a TextButton
-
     return btn
-
 end
 
-local silentBtn = CreateBigButton(60, "Silent Aim: OFF", function()
-
+local sBtn = CreateBtn(60, "Silent Aim: OFF", function()
     _G.SilentAimEnabled = not _G.SilentAimEnabled
-
-    silentBtn.Text = "Silent Aim: " .. (_G.SilentAimEnabled and "ON" or "OFF")
-
-    silentBtn.BackgroundColor3 = _G.SilentAimEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(45,45,45)
-
+    sBtn.Text = "Silent Aim: " .. (_G.SilentAimEnabled and "ON" or "OFF")
+    sBtn.BackgroundColor3 = _G.SilentAimEnabled and Color3.fromRGB(0,255,0) or Color3.fromRGB(40,40,40)
 end)
 
-local espBtn = CreateBigButton(130, "ESP: OFF", function()
-
+local eBtn = CreateBtn(120, "ESP: OFF", function()
     _G.ESPEnabled = not _G.ESPEnabled
-
-    espBtn.Text = "ESP: " .. (_G.ESPEnabled and "ON" or "OFF")
-
-    espBtn.BackgroundColor3 = _G.ESPEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(45,45,45)
-
+    eBtn.Text = "ESP: " .. (_G.ESPEnabled and "ON" or "OFF")
+    eBtn.BackgroundColor3 = _G.ESPEnabled and Color3.fromRGB(0,255,0) or Color3.fromRGB(40,40,40)
 end)
 
--- Silent Aim (works on every gun & mobile)
+local fBtn = CreateBtn(180, "FOV Circle: ON", function()
+    _G.FOVVisible = not _G.FOVVisible
+    fBtn.Text = "FOV Circle: " .. (_G.FOVVisible and "ON" or "OFF")
+    fBtn.BackgroundColor3 = _G.FOVVisible and Color3.fromRGB(0,255,255) or Color3.fromRGB(40,40,40)
+end)
 
-local function getClosestPlayer()
+-- FOV Slider
+local SliderFrame = Instance.new("Frame")
+SliderFrame.Size = UDim2.new(0,220,0,30)
+SliderFrame.Position = UDim2.new(0.5,-110,0,245)
+SliderFrame.BackgroundColor3 = Color3.fromRGB(50,50,50)
+SliderFrame.Parent = Frame
+Instance.new("UICorner", SliderFrame).CornerRadius = UDim.new(0,8)
 
-    local closest, dist = nil, 9999
+local SliderBtn = Instance.new("TextButton")
+SliderBtn.Size = UDim2.new(0,20,1,0)
+SliderBtn.BackgroundColor3 = Color3.fromRGB(0,255,255)
+SliderBtn.Text = ""
+SliderBtn.Position = UDim2.new((150-50)/350,0,0,0)
+SliderBtn.Parent = SliderFrame
+Instance.new("UICorner", SliderBtn).CornerRadius = UDim.new(0,8)
 
-    local mousePos = UserInputService:GetMouseLocation()
+local SliderText = Instance.new("TextLabel")
+SliderText.Size = "FOV Size: 150"
+SliderText.TextColor3 = Color3.new(1,1,1)
+SliderText.BackgroundTransparency = 1
+SliderText.Size = UDim2.new(1,0,1,0)
+SliderText.TextSize = 18
+SliderText.Parent = SliderFrame
 
-    
-
-    for _, plr in Players:GetPlayers() do
-
-        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") then
-
-            local head = plr.Character.Head
-
-            local pos, onScreen = workspace.CurrentCamera:WorldToViewportPoint(head.Position)
-
-            if onScreen then
-
-                local screenPos = Vector2.new(pos.X, pos.Y)
-
-                local distance = (screenPos - mousePos).Magnitude
-
-                if distance < dist then
-
-                    dist = distance
-
-                    closest = plr
-
-                end
-
-            end
-
-        end
-
+-- Slider dragging (works on mobile too)
+local dragging = false
+SliderBtn.MouseButton1Down:Connect(function() dragging = true end)
+UserInputService.InputEnded:Connect(function(i)
+    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
     end
+end)
+UserInputService.InputChanged:Connect(function(i)
+    if dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+        local pos = UserInputService:GetMouseLocation()
+        local relX = math.clamp(pos.X - SliderFrame.AbsolutePosition.X, 0, 220)
+        local perc = relX / 220
+        SliderBtn.Position = UDim2.new(perc, -10, 0, 0)
+        _G.FOVRadius = math.floor(50 + perc * 350)
+        SliderText.Text = "FOV Size: " .. _G.FOVRadius
+    end
+end)
 
-    return closest
+-- FOV Circle (cyan)
+local FOVCircle = Drawing.new("Circle")
+FOVCircle.Thickness = 2.5
+FOVCircle.NumSides =  = 60
+FOVCircle.Color = Color3.fromRGB(0, 255, 255)
+FOVCircle.Transparency = 0.8
+FOVCircle.Filled = false
+FOVCircle.Radius = _G.FOVRadius
+FOVCircle.Visible = true
 
-end
-
--- ESP & Silent Aim loop
-
+-- Main Loop
 RunService.RenderStepped:Connect(function()
+    local mouse = UserInputService:GetMouseLocation()
+    FOVCircle.Position = Vector2.new(mouse.X, mouse.Y)
+    FOVCircle.Radius = _G.FOVRadius
+    FOVCircle.Visible = _G.FOVVisible
 
-    -- Silent Aim
-
+    -- Silent Aim (only inside FOV)
     if _G.SilentAimEnabled and LocalPlayer.Character then
-
-        local target = getClosestPlayer()
-
-        if target and target.Character and target.Character:FindFirstChild("Head") then
-
+        local closest, bestDist = nil, _G.FOVRadius
+        for _, plr in Players:GetPlayers() do
+            if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") then
+                local head = plr.Character.Head
+                local pos, onScreen = workspace.CurrentCamera:WorldToViewportPoint(head.Position)
+                if onScreen then
+                    local dist = (Vector2.new(pos.X, pos.Y) - mouse).Magnitude
+                    if dist < bestDist then
+                        bestDist = dist
+                        closest = plr
+                    end
+                end
+            end
+        end
+        if closest then
             for _, tool in LocalPlayer.Character:GetChildren() do
-
                 if tool:IsA("Tool") and tool:FindFirstChild("Handle") then
-
-                    tool.Handle.CFrame = CFrame.new(tool.Handle.Position, target.Character.Head.Position)
-
+                    tool.Handle.CFrame = CFrame.new(tool.Handle.Position, closest.Character.Head.Position)
                 end
-
             end
-
         end
-
     end
 
-    -- ESP (cleaned up version)
-
+    -- WHITE ESP
     for _, plr in Players:GetPlayers() do
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+            if _G.ESPEnabled then
+                if not plr.Character:FindFirstChild("WhiteESPBox") then
+                    local box = Instance.new("BoxHandleAdornment")
+                    box.Name = "WhiteESPBox"
+                    box.Adornee = plr.Character
+                    box.Size = plr.Character:GetExtentsSize() + Vector3.new(0.4,0.4,0.4)
+                    box.Color3 = Color3.fromRGB(255,255,255)      -- pure white
+                    box.Transparency = 0.6
+                    box.AlwaysOnTop = true
+                    box.ZIndex = 10
+                    box.Parent = plr.Character
 
-        if plr ~= LocalPlayer and plr.Character then
-
-            local root = plr.Character:FindFirstChild("HumanoidRootPart")
-
-            local head = plr.Character:FindFirstChild("Head")
-
-            if root and head then
-
-                if _G.ESPEnabled then
-
-                    if not plr.Character:FindFirstChild("CoolnavESPBox") then
-
-                        local box = Instance.new("BoxHandleAdornment")
-
-                        box.Name = "CoolnavESPBox"
-
-                        box.Adornee = plr.Character
-
-                        box.Size = plr.Character:GetExtentsSize() + Vector3.new(0.3,0.3,0.3)
-
-                        box.Color3 = Color3.fromRGB(255, 0, 255)
-
-                        box.Transparency = 0.6
-
-                        box.AlwaysOnTop = true
-
-                        box.ZIndex = 10
-
-                        box.Parent = plr.Character
-
-                        local bill = Instance.new("BillboardGui")
-
-                        bill.Name = "CoolnavESPName"
-
-                        bill.Adornee = head
-
-                        bill.Size = UDim2.new(0, 100, 0, 30)
-
-                        bill.StudsOffset = Vector3.new(0, 3, 0)
-
-                        bill.AlwaysOnTop = true
-
-                        local txt = Instance.new("TextLabel", bill)
-
-                        txt.Text = plr.Name
-
-                        txt.BackgroundTransparency = 1
-
-                        txt.Size = UDim2.new(1,0,1,0)
-
-                        txt.TextColor3 = Color3.fromRGB(255,0,255)
-
-                        txt.TextStrokeTransparency = 0
-
-                        txt.Font = Enum.Font.GothamBold
-
-                        bill.Parent = plr.Character
-
-                    end
-
-                else
-
-                    if plr.Character:FindFirstChild("CoolnavESPBox") then
-
-                        plr.Character.CoolnavESPBox:Destroy()
-
-                        if plr.Character:FindFirstChild("CoolnavESPName") then
-
-                            plr.Character.CoolnavESPName:Destroy()
-
-                        end
-
-                    end
-
+                    local bill = Instance.new("BillboardGui")
+                    bill.Name = "WhiteESPName"
+                    bill.Adornee = plr.Character.Head
+                    bill.Size = UDim2.new(0,100,0,30)
+                    bill.StudsOffset = Vector3.new(0,3,0)
+                    bill.AlwaysOnTop = true
+                    local txt = Instance.new("TextLabel", bill)
+                    txt.Text = plr.Name
+                    txt.BackgroundTransparency = 1
+                    txt.Size = UDim2.new(1,0,1,0)
+                    txt.TextColor3 = Color3.fromRGB(255,255,255)
+                    txt.TextStrokeTransparency = 0
+                    txt.Font = Enum.Font.GothamBold
+                    bill.Parent = plr.Character
                 end
-
+            else
+                if plr.Character:FindFirstChild("WhiteESPBox") then
+                    plr.Character.WhiteESPBox:Destroy()
+                    plr.Character.WhiteESPName:Destroy()
+                end
             end
-
         end
-
     end
-
 end)
 
-print("idk & coolnav mobile menu loaded!")
+print("idk & coolnav script fully loaded — Silent Aim | White ESP | FOV Circle")
