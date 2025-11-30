@@ -1,0 +1,271 @@
+--// Made by idk & coolnav - Mobile + PC   \\--
+
+local Players = game:GetService("Players")
+
+local RunService = game:GetService("RunService")
+
+local UserInputService = game:GetService("UserInputService")
+
+local LocalPlayer = Players.LocalPlayer
+
+_G.SilentAimEnabled = false
+
+_G.ESPEnabled = false
+
+-- Mobile draggable GUI
+
+local ScreenGui = Instance.new("ScreenGui")
+
+ScreenGui.ResetOnSpawn = false
+
+ScreenGui.Parent = game:GetService("CoreGui")
+
+local Frame = Instance.new("Frame")
+
+Frame.Size = UDim2.new(0, 240, 0, 220)
+
+Frame.Position = UDim2.new(0, 20, 0.5, -110)
+
+Frame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+
+Frame.BorderSizePixel = 0
+
+Frame.Active = true
+
+Frame.Draggable = true  -- works on mobile & touch
+
+Frame.Parent = ScreenGui
+
+local Corner = Instance.new("UICorner", Frame)
+
+Corner.CornerRadius = UDim.new(0, 12)
+
+local Title = Instance.new("TextLabel")
+
+Title.Size = UDim2.new(1, 0, 0, 50)
+
+Title.BackgroundTransparency = 1
+
+Title.Text = "Made by idk & coolnav"
+
+Title.TextColor3 = Color3.fromRGB(0, 255, 255)
+
+Title.Font = Enum.Font.GothamBold
+
+Title.TextSize = 20
+
+Title.Parent = Frame
+
+local function CreateBigButton(text, yPos, text, callback)
+
+    local btn = Instance.new("TextButton")
+
+    btn.Size = UDim2.new(0, 200, 0, 60)
+
+    btn.Position = UDim2.new(0.5, -100, 0, yPos)
+
+    btn.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+
+    btn.Text = text
+
+    btn.TextColor3 = Color3.new(1,1,1)
+
+    btn.TextSize = 24
+
+    btn.Font = Enum.Font.GothamBold
+
+    btn.Parent = Frame
+
+    
+
+    local btnCorner = Instance.new("UICorner", btn)
+
+    btnCorner.CornerRadius = UDim.new(0, 10)
+
+    
+
+    btn.MouseButton1Click:Connect(callback)
+
+    -- Touch also works automatically because it's a TextButton
+
+    return btn
+
+end
+
+local silentBtn = CreateBigButton(60, "Silent Aim: OFF", function()
+
+    _G.SilentAimEnabled = not _G.SilentAimEnabled
+
+    silentBtn.Text = "Silent Aim: " .. (_G.SilentAimEnabled and "ON" or "OFF")
+
+    silentBtn.BackgroundColor3 = _G.SilentAimEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(45,45,45)
+
+end)
+
+local espBtn = CreateBigButton(130, "ESP: OFF", function()
+
+    _G.ESPEnabled = not _G.ESPEnabled
+
+    espBtn.Text = "ESP: " .. (_G.ESPEnabled and "ON" or "OFF")
+
+    espBtn.BackgroundColor3 = _G.ESPEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(45,45,45)
+
+end)
+
+-- Silent Aim (works on every gun & mobile)
+
+local function getClosestPlayer()
+
+    local closest, dist = nil, 9999
+
+    local mousePos = UserInputService:GetMouseLocation()
+
+    
+
+    for _, plr in Players:GetPlayers() do
+
+        if plr ~= LocalPlayer and plr.Character and plr.Character:FindFirstChild("Head") then
+
+            local head = plr.Character.Head
+
+            local pos, onScreen = workspace.CurrentCamera:WorldToViewportPoint(head.Position)
+
+            if onScreen then
+
+                local screenPos = Vector2.new(pos.X, pos.Y)
+
+                local distance = (screenPos - mousePos).Magnitude
+
+                if distance < dist then
+
+                    dist = distance
+
+                    closest = plr
+
+                end
+
+            end
+
+        end
+
+    end
+
+    return closest
+
+end
+
+-- ESP & Silent Aim loop
+
+RunService.RenderStepped:Connect(function()
+
+    -- Silent Aim
+
+    if _G.SilentAimEnabled and LocalPlayer.Character then
+
+        local target = getClosestPlayer()
+
+        if target and target.Character and target.Character:FindFirstChild("Head") then
+
+            for _, tool in LocalPlayer.Character:GetChildren() do
+
+                if tool:IsA("Tool") and tool:FindFirstChild("Handle") then
+
+                    tool.Handle.CFrame = CFrame.new(tool.Handle.Position, target.Character.Head.Position)
+
+                end
+
+            end
+
+        end
+
+    end
+
+    -- ESP (cleaned up version)
+
+    for _, plr in Players:GetPlayers() do
+
+        if plr ~= LocalPlayer and plr.Character then
+
+            local root = plr.Character:FindFirstChild("HumanoidRootPart")
+
+            local head = plr.Character:FindFirstChild("Head")
+
+            if root and head then
+
+                if _G.ESPEnabled then
+
+                    if not plr.Character:FindFirstChild("CoolnavESPBox") then
+
+                        local box = Instance.new("BoxHandleAdornment")
+
+                        box.Name = "CoolnavESPBox"
+
+                        box.Adornee = plr.Character
+
+                        box.Size = plr.Character:GetExtentsSize() + Vector3.new(0.3,0.3,0.3)
+
+                        box.Color3 = Color3.fromRGB(255, 0, 255)
+
+                        box.Transparency = 0.6
+
+                        box.AlwaysOnTop = true
+
+                        box.ZIndex = 10
+
+                        box.Parent = plr.Character
+
+                        local bill = Instance.new("BillboardGui")
+
+                        bill.Name = "CoolnavESPName"
+
+                        bill.Adornee = head
+
+                        bill.Size = UDim2.new(0, 100, 0, 30)
+
+                        bill.StudsOffset = Vector3.new(0, 3, 0)
+
+                        bill.AlwaysOnTop = true
+
+                        local txt = Instance.new("TextLabel", bill)
+
+                        txt.Text = plr.Name
+
+                        txt.BackgroundTransparency = 1
+
+                        txt.Size = UDim2.new(1,0,1,0)
+
+                        txt.TextColor3 = Color3.fromRGB(255,0,255)
+
+                        txt.TextStrokeTransparency = 0
+
+                        txt.Font = Enum.Font.GothamBold
+
+                        bill.Parent = plr.Character
+
+                    end
+
+                else
+
+                    if plr.Character:FindFirstChild("CoolnavESPBox") then
+
+                        plr.Character.CoolnavESPBox:Destroy()
+
+                        if plr.Character:FindFirstChild("CoolnavESPName") then
+
+                            plr.Character.CoolnavESPName:Destroy()
+
+                        end
+
+                    end
+
+                end
+
+            end
+
+        end
+
+    end
+
+end)
+
+print("idk & coolnav mobile menu loaded!")
